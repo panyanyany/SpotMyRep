@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-skin="classic">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>SpotMyRep</title>
+    <script>
+      // 首屏渲染前同步亮/暗主题与皮肤，避免页面初次绘制时闪烁。
+      ;(function () {
+        try {
+          var theme = localStorage.getItem('theme')
+          if (theme !== 'dark' && theme !== 'light') {
+            theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          }
+          document.documentElement.dataset.theme = theme
+          var skin = localStorage.getItem('skin')
+          if (skin === 'classic' || skin === 'acid') {
+            document.documentElement.dataset.skin = skin
+          }
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

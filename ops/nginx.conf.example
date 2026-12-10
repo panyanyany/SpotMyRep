@@ -1,0 +1,63 @@
+# 单域名、单进程 Node 应用 NGINX 反向代理参考配置
+# 推荐使用生成器按实际域名与端口渲染：
+#   pnpm nginx:generate --domain app.example.com --port 3000 --output .tmp/nginx/app.example.com.conf
+# 如为公网开发预览环境需禁止搜索引擎收录，附加 --noindex 即可自动输出 X-Robots-Tag。
+#
+# 启用 HTTPS 提示：
+#   1. 将生成的配置放入宿主 /etc/nginx/sites-available/ 并软链至 sites-enabled/，执行 nginx -t && systemctl reload nginx
+#   2. 运行 certbot --nginx -d app.example.com 自动签发并续期 TLS 证书
+#   3. 在 .env 中设置 SITE_URL=https://app.example.com 与 TRUSTED_PROXY=true（开启基于 X-Real-IP 的登录限流）
+
+upstream scaffold_app_example {
+    server 127.0.0.1:3000;
+    keepalive 16;
+}
+
+server {
+    listen 80;
+    server_name app.example.com;
+    server_tokens off;
+    autoindex off;
+    disable_symlinks on;
+    absolute_redirect off;
+    client_max_body_size 10m;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    # 预览环境禁收录示例（使用 pnpm nginx:generate --noindex 自动生成）：
+    # add_header X-Robots-Tag "noindex, nofollow" always;
+
+    # 拦截 .env / .git 等隐藏文件探测
+    location ~ (^|/)\. { return 404; }
+
+    location / {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        # add_header X-Robots-Tag "noindex, nofollow" always;
+        # 隐藏上游已附带的同名安全头，由反代统一输出避免重复叠加
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header X-Content-Type-Options;
+        proxy_hide_header Referrer-Policy;
+        proxy_pass http://scaffold_app_example;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        # 仅信任本机 NGINX 实际 socket 地址并清空外部 X-Forwarded-For，避免客户端伪造限流 IP
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 60s;
+        error_page 502 503 504 =503 @unavailable;
+    }
+
+    location @unavailable {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        # add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Cache-Control "no-store" always;
+        return 503;
+    }
+}

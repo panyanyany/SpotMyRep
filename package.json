@@ -1,0 +1,77 @@
+{
+  "name": "spotmyrep",
+  "version": "0.1.0",
+  "description": "Local-first Node.js + TypeScript gym form biomechanics analyzer with MediaPipe pose, proportional Blue Ghost overlay, WebCodecs MP4 export, and printable A4 PDF reports.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "homepage": "https://github.com/panyanyany/SpotMyRep#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/panyanyany/SpotMyRep.git"
+  },
+  "keywords": [
+    "biomechanics",
+    "fitness",
+    "mediapipe",
+    "pose-estimation",
+    "typescript",
+    "nodejs",
+    "webcodecs",
+    "local-first"
+  ],
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "dev:client": "vite --port 5173",
+    "dev:server": "tsx watch src/server/main.ts",
+    "build": "vite build && vite build --config vite.server.config.ts",
+    "start": "node --env-file-if-exists=.env dist/server/main.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "check": "tsc --noEmit",
+    "typecheck": "pnpm check",
+    "test": "vitest run",
+    "doctor": "tsx scripts/doctor.ts",
+    "setup:models": "tsx scripts/setup-models.ts",
+    "nginx:generate": "tsx scripts/nginx-generate.ts",
+    "hash-password": "tsx scripts/hash-password.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.5",
+    "@mediapipe/tasks-vision": "^1.3.0",
+    "@tailwindcss/vite": "4.3.1",
+    "@tanstack/react-router": "1.170.45",
+    "@tanstack/router-plugin": "1.168.47",
+    "hono": "4.13.13",
+    "lucide-react": "1.21.0",
+    "mp4-muxer": "^5.2.2",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "tailwindcss": "4.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "25.9.3",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "eslint": "10.13.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.13.0",
+    "tsx": "4.20.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0",
+    "vite": "8.3.4",
+    "vitest": "4.1.12"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "10.33.0",
+      "onFail": "warn"
+    }
+  },
+  "packageManager": "pnpm@10.33.0"
+}

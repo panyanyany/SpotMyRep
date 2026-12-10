@@ -1,0 +1,150 @@
+// 英文默认文案；Content 类型由本文件推导，src/content/zh.ts 必须保持完全对称。
+import type { site } from '#/config/site'
+
+export function en(s: typeof site) {
+  return {
+    meta: {
+      homeTitle: `${s.brandName} — Local-First AI Workout Form Analyzer`,
+      homeDescription: `${s.tagline}`,
+      signInTitle: `Sign in — ${s.brandName}`,
+      signInDescription: `Sign in with your configured environment credentials for ${s.brandName}.`,
+      dashboardTitle: `Analyzer Studio — ${s.brandName}`,
+      dashboardDescription: `Real-time pose telemetry, proportional Blue Ghost overlay, and multi-page PDF reports for ${s.brandName}.`,
+      settingsTitle: `Settings — ${s.brandName}`,
+      settingsDescription: `Account details, appearance preferences, and session controls for ${s.brandName}.`,
+      notFoundTitle: `Page not found — ${s.brandName}`,
+      notFoundDescription: 'The page you requested does not exist.',
+    },
+    nav: {
+      home: 'Home',
+      dashboard: 'Studio',
+      signIn: 'Sign in',
+      signOut: 'Sign out',
+      settings: 'Settings',
+      menu: 'Toggle menu',
+      language: 'Switch language',
+      toggleTheme: 'Toggle light or dark mode',
+      toggleSkin: 'Switch skin theme',
+      skinLabel: {
+        classic: 'Classic',
+        acid: 'Acid',
+      },
+      themeLabel: {
+        light: 'Light',
+        dark: 'Dark',
+      },
+    },
+    footer: {
+      statement: 'Open-source, 100% Node.js + TypeScript workout form analysis running locally in your browser with zero Python dependencies.',
+      rights: `© ${new Date().getFullYear()} ${s.brandName}. Open-source local analyzer.`,
+      repository: 'Repository',
+    },
+    common: {
+      loading: 'Loading…',
+      retry: 'Try again',
+      loadFailed: 'Could not reach the server. Please retry.',
+      refreshFailed: 'Session refresh failed. Showing last known state.',
+      signInRequired: 'Sign in to access this studio.',
+      backHome: 'Back to home',
+      notFoundTitle: 'Page not found',
+      notFoundBody: 'This route is not registered in the application.',
+      statusOk: 'Healthy',
+      statusError: 'Error',
+      statusLocked: 'Site-wide lock enabled',
+      statusPublic: 'Local-first analyzer ready',
+    },
+    errors: {
+      invalid_credentials: 'Invalid username or password.',
+      unauthorized: 'Your session is missing or has expired. Please sign in again.',
+      rate_limited: 'Too many sign-in attempts. Please wait a moment and try again.',
+      bad_origin: 'Request blocked by same-origin protection. Reload the page and retry.',
+      network_error: 'Network request failed. Check your connection and try again.',
+      invalid_response: 'Unexpected server response format. Please retry.',
+      not_found: 'The requested resource was not found.',
+      internal_error: 'Something went wrong on the server. Please try again.',
+      aborted: 'Request was cancelled.',
+    },
+    home: {
+      eyebrow: 'Pure Node.js + TypeScript · Zero Python',
+      title: 'Frame-by-frame workout biomechanics, right in your browser.',
+      subtitle:
+        'Drop in front and side gym clips to get 33-point MediaPipe tracking, lumbar back-contour masks, self-calibrated cm / m·s / Watts, a proportional Blue Ghost overlay, 1080×1566 MP4 export, and printable multi-page PDF reports.',
+      primaryCta: 'Open Analyzer Studio',
+      secondaryCta: 'Sign in',
+      featuresTitle: 'Built for open-source local use',
+      featuresSubtitle: 'Runs 100% locally on macOS, Windows, and Linux—no Python, no OpenCV builds, no video uploads.',
+      features: [
+        {
+          title: 'MediaPipe WASM + Lumbar Mask',
+          body: 'Extracts 33 landmarks and real back-silhouette contours locally via @mediapipe/tasks-vision to measure lumbar arch changes in millimeters.',
+        },
+        {
+          title: 'Zero-Hardware cm / m·s / W Calibration',
+          body: 'Enter height, body weight, and load once to auto-calibrate px/cm and compute bar velocity, de Leva mechanical power, and set velocity loss.',
+        },
+        {
+          title: 'Plugin Exercises & Proportional Blue Ghost',
+          body: 'Ships with Overhead Press and RDL plugins that detect valid technique variants (A/B) and animate a proportional Blue Ghost in sync with your reps.',
+        },
+        {
+          title: 'Shareable MP4 & Multi-Page PDF Report',
+          body: 'Export 1080×1566 vertical HUD videos straight from the browser via WebCodecs and print crisp A4 multi-view coaching reports.',
+        },
+      ],
+      quickStartTitle: 'Run locally in minutes',
+      quickStartSubtitle: 'Zero login required on personal computers—clone, sync local WASM models, and launch.',
+      commands: [
+        { label: 'Install dependencies', command: 'pnpm install' },
+        { label: 'Sync offline MediaPipe models', command: 'pnpm run setup:models' },
+        { label: 'Start local analyzer (no login on PC)', command: 'pnpm dev' },
+        { label: 'Build & run single-process server', command: 'pnpm build && pnpm start' },
+      ],
+    },
+    signIn: {
+      title: 'Sign in',
+      body: 'Use the account credentials configured in your server environment.',
+      usernameLabel: 'Username',
+      usernamePlaceholder: 'admin',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter your password',
+      submit: 'Sign in',
+      submitting: 'Signing in…',
+      lockNotice: 'Full-site authentication is active on this VPS preview. Sign in to continue.',
+      envHint: 'Accounts are configured via AUTH_USERNAME / AUTH_PASSWORD or AUTH_USERS in .env.',
+    },
+    dashboard: {
+      title: 'Analyzer Studio',
+      subtitle: 'Local browser pose telemetry, Blue Ghost coaching overlay, and multi-view PDF reports.',
+      tabs: {
+        overview: 'Analyzer',
+        settings: 'Settings',
+      },
+      accessModes: {
+        locked: 'Full-site lock (AUTH_REQUIRE_ALL=true)',
+        public: 'Public home + protected workspace',
+        localNoAuth: 'Personal computer local mode (no login required)',
+      },
+      sessionActive: 'Signed session active',
+      localModeActive: 'Local mode (no login)',
+    },
+    settings: {
+      title: 'Studio & preferences',
+      subtitle: 'Inspect runtime access mode, adjust appearance and language, or manage your session.',
+      profileTitle: 'Current profile',
+      username: 'Username',
+      displayName: 'Display name',
+      sessionTitle: 'Access & security mode',
+      sessionBody: 'VPS deployments enforce HMAC-SHA256 signed HttpOnly cookies. Personal computer local mode runs loopback-only with zero credentials.',
+      sessionModeLabel: 'Access policy',
+      appearanceTitle: 'Appearance & language',
+      appearanceBody: 'Theme and skin preferences are stored locally in your browser. The analyzer telemetry cockpit stays dark-contrast for overlay clarity.',
+      themeLabel: 'Color mode',
+      skinLabel: 'Visual skin',
+      languageLabel: 'Language',
+      signOut: 'Sign out',
+      signingOut: 'Signing out…',
+    },
+  }
+}
+
+export type Content = ReturnType<typeof en>
