@@ -51,6 +51,7 @@ export function CockpitStage({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
+  const lastDrawnVideoUrlRef = useRef<string | null>(null)
 
   const totalFrames = Math.max(1, analysis.frames.length)
   const safeFrameIndex = clamp(frameIndex, 0, totalFrames - 1)
@@ -161,8 +162,13 @@ export function CockpitStage({
         canvas.width = targetW
         canvas.height = targetH
       }
-      ctx.clearRect(0, 0, targetW, targetH)
       const usableVideo = videoUrl && videoEl && videoEl.readyState >= 2 ? videoEl : null
+      // 真人视频已绘制过首帧后，在 seek 瞬态 readyState 短暂回落至 1 时保留上一帧画面，杜绝黑/蓝闪屏
+      if (videoUrl && !usableVideo && lastDrawnVideoUrlRef.current === videoUrl) {
+        if (allowAdvance) scheduleNextFrame()
+        return
+      }
+      ctx.clearRect(0, 0, targetW, targetH)
       renderVideoOverlayStage(
         ctx,
         { x: 0, y: 0, w: targetW, h: targetH },
@@ -176,6 +182,11 @@ export function CockpitStage({
         analysis.view,
         activeRepObj?.avgConcentricVelocityMs,
       )
+      if (usableVideo) {
+        lastDrawnVideoUrlRef.current = videoUrl
+      } else if (!videoUrl) {
+        lastDrawnVideoUrlRef.current = null
+      }
       if (allowAdvance) scheduleNextFrame()
     }
 
@@ -187,7 +198,7 @@ export function CockpitStage({
           Math.max(0, frame.timeSec),
           Math.max(0, (videoEl.duration || frame.timeSec) - 0.01),
         )
-        if (Math.abs(videoEl.currentTime - targetTime) > 0.025) {
+        if (Math.abs(videoEl.currentTime - targetTime) > 0.025 || videoEl.readyState < 2) {
           const finishSeek = () => {
             clearPendingMediaHandlers()
             draw(true)
@@ -195,15 +206,19 @@ export function CockpitStage({
           activeSeekHandler = finishSeek
           videoEl.addEventListener('seeked', finishSeek, { once: true })
           videoEl.addEventListener('error', finishSeek, { once: true })
-          // 防止个别视频关键帧 seek 异常时静默停播，超过 350ms 兜底重绘并继续推进
-          seekFallbackTimer = window.setTimeout(finishSeek, 350)
-          videoEl.currentTime = targetTime
+          // 防止个别视频关键帧 seek 异常时静默停播，超过 600ms 兜底推进（若仍无解码帧则保留上一帧不闪屏）
+          seekFallbackTimer = window.setTimeout(finishSeek, 600)
+          if (Math.abs(videoEl.currentTime - targetTime) > 0.001) {
+            videoEl.currentTime = targetTime
+          } else if (videoEl.readyState >= 2) {
+            finishSeek()
+          }
           return
         }
         draw(true)
       }
 
-      if (videoEl.readyState >= 2) {
+      if (videoEl.readyState >= 1) {
         syncAndDraw()
         return () => {
           cancelled = true
@@ -212,8 +227,10 @@ export function CockpitStage({
         }
       }
 
-      // 视频首帧尚未就绪时先画出骨架底图且暂不提前推进帧号，待 loadeddata 到达后立即同步真人帧
-      draw(false)
+      // 视频元数据尚未到达（readyState === 0）时仅在首次绘制骨架底图，待 loadeddata 到达后立即同步真人帧
+      if (lastDrawnVideoUrlRef.current !== videoUrl) {
+        draw(false)
+      }
       const onLoadFail = () => {
         clearPendingMediaHandlers()
         draw(true)
